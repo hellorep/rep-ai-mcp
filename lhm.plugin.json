@@ -1,0 +1,542 @@
+{
+  "identifier": "hellorep-rep-ai-mcp",
+  "name": "REP AI MCP Server",
+  "version": "1.0.1",
+  "description": "Connect your REP AI account to Claude and other AI assistants. Ask about store performance, shopper conversations and support, and fix wrong AI answers from the chat.",
+  "author": "REP AI",
+  "authorUrl": "https://www.hellorep.ai",
+  "homepage": "https://www.hellorep.ai/mcp",
+  "icon": "https://github.com/hellorep.png",
+  "category": "business",
+  "tags": [
+    "shopify",
+    "ecommerce",
+    "ai-sales-agent",
+    "customer-support",
+    "conversation-analytics",
+    "agentic-commerce",
+    "oauth",
+    "remote-mcp",
+    "mcp"
+  ],
+  "cloudEndpoint": "https://mcp.hellorep.ai/mcp/v1",
+  "tools": [
+    {
+      "name": "get_rep_performance",
+      "title": "Get REP Performance",
+      "description": "Performance figures for a period, compared with the previous period: conversations, engagement, AI-generated sales, conversion and orders. Scope: analytics.read.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "First day of the period, ISO-8601 UTC, for example 2026-04-01. Counted by whole UTC days."
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Last day of the period, INCLUDED, ISO-8601 UTC, for example 2026-04-30. May equal startDate for a single day."
+          },
+          "channel": {
+            "type": "string",
+            "description": "Optional. ALL (default), WEB, DESKTOP, MOBILE, HELPDESK (email), INSTAGRAM, FACEBOOK, WHATSAPP."
+          },
+          "shopperType": {
+            "type": "string",
+            "description": "Optional. ALL (default), NEW for first-time shoppers, or RETURNING."
+          },
+          "includeDailySeries": {
+            "type": "boolean",
+            "description": "Optional, default false. Adds each figure's per-day values, for periods of at most 32 days."
+          },
+          "dailySeriesMetrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional, with includeDailySeries. The figures whose per-day values to include. Omit for all."
+          }
+        },
+        "required": [
+          "startDate",
+          "endDate"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get REP Performance",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_conversation_topics",
+      "title": "Get Conversation Topics",
+      "description": "What shoppers talk about, with counts, and how often REP helped. Scope: analytics.read.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "First day of the period, ISO-8601 UTC, for example 2026-04-01. Counted by whole UTC days."
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Last day of the period, INCLUDED, ISO-8601 UTC, for example 2026-04-30. May equal startDate for a single day."
+          },
+          "channel": {
+            "type": "string",
+            "description": "Optional. ALL (default), WEB, DESKTOP, MOBILE, HELPDESK (email), INSTAGRAM, FACEBOOK, WHATSAPP."
+          },
+          "topN": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Optional. How many topics to return. Default 25, maximum 200."
+          }
+        },
+        "required": [
+          "startDate",
+          "endDate"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Conversation Topics",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_customer_problems",
+      "title": "Get Customer Problems",
+      "description": "Where shoppers get stuck, such as high shipping costs or missing product information, with counts. Scope: analytics.read.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "First day of the period, ISO-8601 UTC, for example 2026-04-01. Counted by whole UTC days."
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Last day of the period, INCLUDED, ISO-8601 UTC, for example 2026-04-30. May equal startDate for a single day."
+          },
+          "channel": {
+            "type": "string",
+            "description": "Optional. ALL (default), WEB, DESKTOP, MOBILE, HELPDESK (email), INSTAGRAM, FACEBOOK, WHATSAPP."
+          },
+          "topN": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Optional. How many problems to return. Default 25, maximum 200."
+          }
+        },
+        "required": [
+          "startDate",
+          "endDate"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Customer Problems",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_support_workload",
+      "title": "Get Support Workload",
+      "description": "How many support emails REP handled and how they were resolved. Scope: support.read.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "First day of the period, ISO-8601 UTC, for example 2026-04-01. Counted by whole UTC days."
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Last day of the period, INCLUDED, ISO-8601 UTC, for example 2026-04-30. May equal startDate for a single day."
+          }
+        },
+        "required": [
+          "startDate",
+          "endDate"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Support Workload",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_conversations",
+      "title": "Search Conversations",
+      "description": "Conversations filtered by date, topic, problem, shopper emotion, satisfaction or channel. Scope: tickets.read (message text also needs messages.read, shopper details need customers.read).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "Start of the period, ISO-8601 UTC. Must be within the last 365 days."
+          },
+          "endDate": {
+            "type": "string",
+            "description": "End of the period, ISO-8601 UTC. A date includes that whole UTC day; a full timestamp is an exclusive end."
+          },
+          "channel": {
+            "type": "string",
+            "description": "Optional. ALL (default), WEB, DESKTOP, MOBILE, HELPDESK (email), INSTAGRAM, FACEBOOK, WHATSAPP."
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional. The store's exact topic names. Maximum 50."
+          },
+          "customerProblems": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "LACK_OF_TRUST",
+                "POOR_NAVIGATION",
+                "HIGH_SHIPPING_COST",
+                "SLOW_WEBSITE_SPEED",
+                "FORCED_ACCOUNT_CREATION",
+                "LIMITED_PAYMENT_OPTIONS",
+                "COMPLICATED_CHECKOUT_PROCESS",
+                "HIDDEN_COSTS",
+                "LACK_OF_PRODUCT_INFORMATION",
+                "NO_CUSTOMER_REVIEWS",
+                "POOR_MOBILE_EXPERIENCE",
+                "LACK_OF_AVAILABILITY",
+                "INADEQUATE_CUSTOMER_SUPPORT",
+                "UNCOMPETITIVE_PRICING",
+                "UNFAVORABLE_RETURN_POLICY",
+                "WEBSITE_ERRORS",
+                "INSUFFICIENT_PAYMENT_SECURITY",
+                "NO_EXPRESS_SHIPPING_OPTIONS",
+                "POOR_QUALITY_PRODUCT_IMAGES",
+                "LACK_OF_PERSONALIZATION",
+                "COMPLICATED_EXCHANGE_PROCESS"
+              ]
+            },
+            "description": "Optional. Customer problem codes. Maximum 50."
+          },
+          "shopperEmotions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EXCITEMENT",
+                "FRUSTRATION",
+                "ANTICIPATION",
+                "DOUBT",
+                "SATISFACTION",
+                "SURPRISE",
+                "IMPATIENCE",
+                "RELIEF",
+                "TRUST",
+                "DISAPPOINTMENT"
+              ]
+            },
+            "description": "Optional. Shopper emotion codes."
+          },
+          "satisfactions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "DISSATISFIED",
+                "NEUTRAL",
+                "SATISFIED"
+              ]
+            },
+            "description": "Optional. Satisfaction outcomes."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Optional. Conversations per page. Default 10, maximum 25."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Optional. The nextCursor from the previous page. Valid only with every other argument unchanged."
+          }
+        },
+        "required": [
+          "startDate",
+          "endDate"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Search Conversations",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_shopper_conversations",
+      "title": "Get Shopper Conversations",
+      "description": "Every conversation with one shopper, found by email address. Scope: tickets.read + customers.read (message text also needs messages.read).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The shopper's complete email address, matched exactly."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Optional. Conversations per page. Default 10, maximum 25."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Optional. The nextCursor from the previous page. Valid only with the same email and limit unchanged."
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Shopper Conversations",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_ai_instructions",
+      "title": "Get AI Instructions",
+      "description": "Reads the global AI instructions. Scope: instructions.write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get AI Instructions",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "propose_instruction_change",
+      "title": "Propose Instruction Change",
+      "description": "Suggests adding or rewording one global AI instruction and returns the text before and after. Nothing changes until the merchant approves it. Scope: instructions.write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "edit"
+            ],
+            "description": "'add' for a new instruction at the end, or 'edit' to reword an existing one."
+          },
+          "instructionNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "For 'edit' only: the number of the instruction to reword."
+          },
+          "text": {
+            "type": "string",
+            "description": "The complete new text of the instruction."
+          }
+        },
+        "required": [
+          "action",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Propose Instruction Change",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "find_faqs",
+      "title": "Find FAQs",
+      "description": "Searches the custom FAQs. Scope: faqs.write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Optional. Words the FAQ's question contains."
+          },
+          "faqId": {
+            "type": "string",
+            "description": "Optional. The faqId of one FAQ to read."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Optional. Default 10, maximum 20."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Optional. The nextOffset of the previous result. Default 0."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Find FAQs",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "propose_faq_change",
+      "title": "Propose FAQ Change",
+      "description": "Suggests a new FAQ, or a new question or answer for an existing one, and returns the text before and after. Nothing changes until the merchant approves it. Scope: faqs.write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "faqId": {
+            "type": "string",
+            "description": "The faqId of the FAQ to edit. Omit to propose a new FAQ."
+          },
+          "question": {
+            "type": "string",
+            "description": "The question, as a shopper would ask it. Required for a new FAQ."
+          },
+          "answer": {
+            "type": "string",
+            "description": "The complete answer, plain text, at most 3,000 characters. Required for a new FAQ."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Propose FAQ Change",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "get_skill_instructions",
+      "title": "Get Skill Instructions",
+      "description": "Reads the instructions of the Sales and Support skills. Scope: skills.write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skillId": {
+            "type": "string",
+            "description": "Optional. The skillId of one skill to read. Omit to list every skill."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Skill Instructions",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "propose_skill_change",
+      "title": "Propose Skill Change",
+      "description": "Suggests new instruction text for one existing Sales or Support skill and returns the text before and after. Nothing changes until the merchant approves it. Scope: skills.write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skillId": {
+            "type": "string",
+            "description": "The skillId of the existing skill to change."
+          },
+          "instructions": {
+            "type": "string",
+            "description": "Sales skills: the complete new AI instructions, at most 5,000 characters."
+          },
+          "approachMessage": {
+            "type": "string",
+            "description": "Custom Sales skills only: the complete new opening line, at most 5,000 characters."
+          },
+          "customPolicy": {
+            "type": "string",
+            "description": "Built-in Support skills: the complete new custom policy text."
+          },
+          "policyInstructions": {
+            "type": "string",
+            "description": "Custom Support skills: the complete new policy instructions."
+          },
+          "description": {
+            "type": "string",
+            "description": "Custom Support skills: the new one-line description, at most 200 characters."
+          }
+        },
+        "required": [
+          "skillId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Propose Skill Change",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "apply_approved_change",
+      "title": "Apply Approved Change",
+      "description": "Applies one suggestion the merchant approved in the conversation. Single use, expires after a few minutes, and is refused if the item changed since the suggestion was made. Scope: the scope of the suggestion's object type.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "description": "The proposalId of the proposal the merchant approved."
+          }
+        },
+        "required": [
+          "proposalId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Apply Approved Change",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "idempotentHint": false
+      }
+    }
+  ]
+}
