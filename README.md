@@ -11,7 +11,7 @@ The REP AI MCP server connects your [REP AI](https://www.hellorep.ai) account to
 | **Sign-in** | OAuth 2.1 with PKCE, approved in the REP AI Console |
 | **Who can connect** | A store admin in REP AI |
 | **Default access** | Read only. Change permissions stay off until you turn them on |
-| **Tools** | 13: 6 read store data, 6 read or suggest changes, 1 applies an approved change |
+| **Tools** | 25: 8 read store data, 6 read your setup, 9 suggest changes, 1 adds an internal note and 1 applies an approved change |
 | **Listed in** | [Claude Connectors Directory](https://claude.ai/directory/rep-ai) |
 | **Manage connections** | [REP AI Console](https://app.hellorep.ai/api) > API > Connections (MCP) |
 
@@ -83,17 +83,17 @@ Claude reads your REP AI data and answers in the chat. It can handle several que
 
 ## Fix a wrong answer
 
-The server can suggest changes to three things: your global AI instructions, your custom FAQs and the instructions of your Sales and Support skills. Every change works the same way:
+The server can suggest changes to your global AI instructions, your custom FAQs and the instructions of your Sales and Support skills. With the right permissions, it can also suggest updates to Rep Inbox tickets, how REP AI shows your products, the pages it learns from and the offers it mentions. Every suggestion works the same way:
 
 1. Ask Claude to fix something, like a wrong answer about shipping.
 2. Claude reads what's there now and suggests the smallest change that fixes it.
 3. You see the text before and after the change.
 4. Say yes to apply it. Say no, or ask for something else, and nothing changes.
-5. The change goes live on the next shopper message. It's saved in your Audit Log under your name, with the assistant's name, and you can revert it in one click.
+5. The change goes live on the next shopper message. It's saved in your Audit Log under your name, with the assistant's name. An account admin can revert eligible changes there. A reply or email that was sent can't be undone.
 
 Each suggestion is single use. It expires after a few minutes, and REP refuses it if someone edited the same item in the Console first. Ask Claude to suggest it again.
 
-**What an assistant can never change.** An AI assistant connected to REP AI can never delete anything, turn a skill on or off, or change triggers, targeting, chips, product links, refund or other action permissions, API endpoints, widget design, billing or integrations. You make those changes in the REP AI Console.
+**What an assistant can never change.** An AI assistant connected to REP AI can never delete anything, turn a skill on or off, or change triggers, targeting, chips, product links, refund or other action permissions, API endpoints, widget design, billing or integrations. You make those changes in the REP AI Console. It also can't change your prices, stock or Shopify products, create discount codes or promotions, delete or merge tickets, or change a customer's email address.
 
 ## Permissions
 
@@ -116,10 +116,18 @@ You choose on the REP AI consent screen, and an admin can change it later withou
 | Global AI instructions | `instructions.write` | Read, add and edit global AI instructions. Can't remove them. |
 | Custom FAQs | `faqs.write` | Read, add and edit custom FAQ questions and answers. Can't delete them. |
 | Sales & Support skill instructions | `skills.write` | Read and edit the instructions of existing Sales and Support skills. Can't create, delete, turn on or turn off a skill, or change refund and other permissions. |
+| Email customers from Rep Inbox | `inbox.send` | Create a Rep Inbox ticket and email the customer after you approve the message. Can't delete tickets or emails. |
+| Edit Rep Inbox customer details | `customers.write` | Correct a customer's name, phone and custom fields. Can't change emails, merge or delete customers. |
+| Work Rep Inbox tickets | `tickets.write` | Reply, and change status, assignee, tags, priority and snooze after you approve. Add internal notes. Can't delete or merge tickets. |
+| How Rep shows your products | `catalog.write` | Change a product's name in chat, its search synonyms and whether REP AI recommends it. Can't change prices, stock or Shopify products. |
+| Pages Rep learns from | `knowledge.write` | Add a web page for REP AI to learn from. Can't remove pages. |
+| Offers Rep mentions | `offers.write` | Edit the free-shipping nudge, and the text and priority of existing promotions. Can't create discount codes or promotions. |
+
+The three Rep Inbox permissions appear only for stores with Rep Inbox.
 
 ## Tools
 
-Read tools are marked read-only. Change tools only suggest a change and return the before and after. `apply_approved_change` applies it after the merchant approves it in the conversation.
+Read tools are marked read-only. Change tools only suggest a change and return the before and after. `apply_approved_change` applies it after the merchant approves it in the conversation. The one exception is `add_internal_note`, which adds a team-only note right away.
 
 | Tool | What it answers | Scope |
 |---|---|---|
@@ -129,13 +137,25 @@ Read tools are marked read-only. Change tools only suggest a change and return t
 | `get_support_workload` | Support emails REP handled and how they were resolved | `support.read` |
 | `search_conversations` | Conversations filtered by date, topic, problem, emotion, satisfaction or channel | `tickets.read` (message text also needs `messages.read`, shopper details `customers.read`) |
 | `get_shopper_conversations` | Every conversation with one shopper, by email address | `tickets.read` + `customers.read` (message text also needs `messages.read`) |
+| `search_inbox_tickets` | Finds Rep Inbox tickets by status, channel, tag, assignee or date | `tickets.read` (ticket text also needs `messages.read`) |
+| `find_inbox_customer` | Looks up a Rep Inbox customer by name, phone or email | `customers.read` |
+| `find_products` | Finds products as REP AI sees them | `catalog.write` |
+| `find_macros` | Finds, suggests or fills a Rep Inbox macro | `tickets.write` |
+| `get_audit_playbook` | Guides a read-only audit of your REP AI account | None beyond the connection |
 | `get_ai_instructions` | Reads the global AI instructions | `instructions.write` |
 | `propose_instruction_change` | Suggests adding or rewording one global AI instruction | `instructions.write` |
 | `find_faqs` | Searches the custom FAQs | `faqs.write` |
 | `propose_faq_change` | Suggests a new FAQ, or a new question or answer for an existing one | `faqs.write` |
 | `get_skill_instructions` | Reads the instructions of the Sales and Support skills | `skills.write` |
 | `propose_skill_change` | Suggests new instruction text for one existing skill | `skills.write` |
-| `apply_approved_change` | Applies one suggestion the merchant approved. Single use, expires after a few minutes, refused if the item changed since | The scope of the suggestion's object type |
+| `propose_outbound_ticket` | Suggests a new ticket and first email to a customer | `inbox.send` |
+| `propose_customer_change` | Suggests a correction to a customer's details | `customers.write` |
+| `propose_ticket_change` | Suggests a reply or an update for one ticket, or up to 50 | `tickets.write` |
+| `add_internal_note` | Adds a team-only note to a ticket right away | `tickets.write` |
+| `propose_product_change` | Suggests a change to a product's name, synonyms or recommendation setting | `catalog.write` |
+| `propose_knowledge_url` | Suggests a web page for REP AI to learn from | `knowledge.write` |
+| `propose_offer_change` | Suggests an edit to the free-shipping nudge or a promotion | `offers.write` |
+| `apply_approved_change` | Applies one suggestion the merchant approved. Single use, expires after a few minutes, refused if the item changed since | The permission of the suggestion's object type |
 
 ## Manage or disconnect
 
@@ -143,7 +163,7 @@ In the [REP AI Console](https://app.hellorep.ai/api), open the account menu, the
 
 - **Edit** changes permissions or the message-text switch. You don't need to reconnect.
 - **Revoke** cuts access right away. A revoked connection can't be turned back on; to connect again, start from the assistant and approve a new request.
-- **Settings > Audit Log** lists every change an assistant made. Click **Revert** to undo one.
+- **Settings > Audit Log** lists every change an assistant made. An account admin can click **Revert** on eligible changes. A reply or email that was sent can't be undone.
 
 Every member of the store can see the list of connections. Only an admin can edit or revoke them. You can also remove REP AI in Claude under **Settings > Connectors**.
 
@@ -164,7 +184,7 @@ Every member of the store can see the list of connections. Only an admin can edi
 ## Security and privacy
 
 - Shopper messages can't give orders. REP treats anything a shopper writes as information to report on, never as an instruction to the assistant or as your approval.
-- Every change is saved in your Audit Log under your name and can be reverted in one click.
+- Every change is saved in your Audit Log under your name, and an account admin can revert eligible changes.
 - Tokens can be revoked by the merchant at any time in the REP AI Console.
 - REP AI is SOC 2 Type II compliant.
 - Read the [REP AI privacy policy](https://www.hellorep.ai/legal/privacy-policy).

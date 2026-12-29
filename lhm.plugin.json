@@ -1,8 +1,8 @@
 {
   "identifier": "hellorep-rep-ai-mcp",
   "name": "REP AI MCP Server",
-  "version": "1.0.1",
-  "description": "Connect your REP AI account to Claude and other AI assistants. Ask about store performance, shopper conversations and support, and fix wrong AI answers from the chat.",
+  "version": "1.0.2",
+  "description": "Connect your REP AI account to Claude, ChatGPT and other AI assistants. Ask about store performance, shopper conversations and support, work Rep Inbox tickets, and fix wrong AI answers from the chat.",
   "author": "REP AI",
   "authorUrl": "https://www.hellorep.ai",
   "homepage": "https://www.hellorep.ai/mcp",
@@ -322,6 +322,66 @@
       }
     },
     {
+      "name": "search_inbox_tickets",
+      "title": "Search Inbox Tickets",
+      "description": "Finds Rep Inbox tickets by status, channel, tag, assignee or date. Scope: tickets.read (ticket text also needs messages.read).",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Search Inbox Tickets",
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "find_inbox_customer",
+      "title": "Find Inbox Customer",
+      "description": "Looks up a Rep Inbox customer by name, phone or email. Scope: customers.read.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Find Inbox Customer",
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "find_products",
+      "title": "Find Products",
+      "description": "Finds products as REP AI sees them. Scope: catalog.write.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Find Products",
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "find_macros",
+      "title": "Find Macros",
+      "description": "Finds, suggests or fills a Rep Inbox macro. Scope: tickets.write.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Find Macros",
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_audit_playbook",
+      "title": "Get Audit Playbook",
+      "description": "Guides a read-only audit of your REP AI account. Needs no scope beyond the connection.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Get Audit Playbook",
+        "readOnlyHint": true
+      }
+    },
+    {
       "name": "get_ai_instructions",
       "title": "Get AI Instructions",
       "description": "Reads the global AI instructions. Scope: instructions.write.",
@@ -511,6 +571,90 @@
         "destructiveHint": false,
         "openWorldHint": false,
         "idempotentHint": false
+      }
+    },
+    {
+      "name": "propose_outbound_ticket",
+      "title": "Propose Outbound Ticket",
+      "description": "Suggests a new ticket and first email to a customer. Scope: inbox.send.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Propose Outbound Ticket",
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "propose_customer_change",
+      "title": "Propose Customer Change",
+      "description": "Suggests a correction to a customer's details. Scope: customers.write.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Propose Customer Change",
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "propose_ticket_change",
+      "title": "Propose Ticket Change",
+      "description": "Suggests a reply or an update for one ticket, or up to 50. Scope: tickets.write.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Propose Ticket Change",
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "add_internal_note",
+      "title": "Add Internal Note",
+      "description": "Adds a team-only note to a ticket right away. Scope: tickets.write.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Add Internal Note",
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "propose_product_change",
+      "title": "Propose Product Change",
+      "description": "Suggests a change to a product's name, synonyms or recommendation setting. Scope: catalog.write.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Propose Product Change",
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "propose_knowledge_url",
+      "title": "Propose Knowledge URL",
+      "description": "Suggests a web page for REP AI to learn from. Scope: knowledge.write.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Propose Knowledge URL",
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "propose_offer_change",
+      "title": "Propose Offer Change",
+      "description": "Suggests an edit to the free-shipping nudge or a promotion. Scope: offers.write.",
+      "inputSchema": {
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Propose Offer Change",
+        "readOnlyHint": false
       }
     },
     {
